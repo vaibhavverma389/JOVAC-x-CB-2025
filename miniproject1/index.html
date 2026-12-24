@@ -8,46 +8,162 @@
 </head>
 <body>
   <div class="container">
-    <h2>GitHub Profile Viewer</h2>
+    <header class="header-bar">
+      <h2>GitHub Profile Viewer</h2>
+      <button type="button" id="themeToggle" class="secondary-btn" aria-label="Toggle dark mode">
+        Dark Mode
+      </button>
+    </header>
+
     <form id="searchdata">
       <div class="inline">
-        <label for="takeusername"> <h3>GitHub Username</h3> </label>
-      <input type="text" id="takeusername" placeholder="Enter username" required />
-      <button type="search">Search</button>
+        <label for="takeusername" class="search-label">GitHub Username</label>
+        <input
+          type="text"
+          id="takeusername"
+          placeholder="Enter username (e.g. octocat)"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="searchBtn">Search</button>
+        <button type="button" id="clearBtn" class="secondary-btn">Clear</button>
       </div>
-
-      
+      <div id="historySection" class="history-bar">
+        <span id="historyLabel" class="history-label">Try:</span>
+        <div id="historyList" class="history-list"></div>
+        <button type="button" id="clearHistoryBtn" class="link-btn" hidden>Clear history</button>
+      </div>
     </form>
 
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
     <div id="profile">
-      <div  class="pic"> 
+      <div class="pic">
         <img id="avatar" src="" alt="Avatar" style="display:none" />
+        <div id="avatarPlaceholder" class="avatar-placeholder">Search a GitHub profile</div>
       </div>
-      <br>
+
+      <div id="profileActions" class="profile-actions" hidden>
+        <a
+          id="profileLink"
+          class="action-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >
+          Open on GitHub
+        </a>
+        <button type="button" id="copyUsernameBtn" class="secondary-btn" hidden>
+          Copy Username
+        </button>
+      </div>
+
       <div class="info">
-      <h3>Name:         <span id="name" class="a"></span></h3>
-      <h3>Email:        <span id="email" class="a"></span></h3>
-      <h3>Username:     <span id="uname" class="a"></span></h3>
-      <h3>Location:     <span id="location" class="a"></span></h3>
-      <h3>Blog:         <span id="blog" class="a"></span></h3>
-      <h3>Company:      <span id="company" class="a"></span></h3>
-      <h3>Followers:    <span id="followers" class="a"></span></h3>
-      <h3>Following:    <span id="following" class="a"></span></h3>
-      <h3>Public Repos: <span id="public_repos" class="a"></span></h3>
-      <h3>Joined:       <span id="jdate" class="a"></span></h3>
-      <h3>Last Active:  <span id="lastdate" class="a"></span> </h3>
-      <h3>User Type:    <span id="type" class="a"></span></h3>
-      <h3>Twitter:      <span id="so" class="a"></span></h3>
+        <h3>Name:         <span id="name" class="a"></span></h3>
+        <h3>Username:     <span id="uname" class="a"></span></h3>
+        <h3>Bio:          <span id="bio" class="a"></span></h3>
+        <h3>Email:        <span id="email" class="a"></span></h3>
+        <h3>Location:     <span id="location" class="a"></span></h3>
+        <h3>Blog:         <span id="blog" class="a"></span></h3>
+        <h3>Company:      <span id="company" class="a"></span></h3>
+        <h3>Followers:    <span id="followers" class="a"></span></h3>
+        <h3>Following:    <span id="following" class="a"></span></h3>
+        <h3>Public Repos: <span id="public_repos" class="a"></span></h3>
+        <h3>Public Gists: <span id="public_gists" class="a"></span></h3>
+        <h3>Hireable:     <span id="hireable" class="a"></span></h3>
+        <h3>Joined:       <span id="jdate" class="a"></span></h3>
+        <h3>Last Active:  <span id="lastdate" class="a"></span></h3>
+        <h3>User Type:    <span id="type" class="a"></span></h3>
+        <h3>Twitter:      <span id="so" class="a"></span></h3>
       </div>
     </div>
-    
 
-    <div id="repos"></div>
+    <section id="statsSummary" class="stats-summary" hidden>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Loaded Repos</span>
+          <strong id="loadedReposCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Stars</span>
+          <strong id="totalStarsCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Forks</span>
+          <strong id="totalForksCount" class="stat-value">0</strong>
+        </div>
+      </div>
+      <div id="languageSection" class="language-section" hidden>
+        <h4>Top Languages</h4>
+        <div id="languageBar" class="language-bar" aria-label="Repository language distribution"></div>
+        <div id="languageLegend" class="language-legend"></div>
+      </div>
+    </section>
+
+    <div id="profileTabs" class="tabs" role="tablist" hidden>
+      <button
+        type="button"
+        class="tab-btn active"
+        data-tab="repos"
+        role="tab"
+        aria-selected="true"
+      >
+        Repositories
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        data-tab="orgs"
+        role="tab"
+        aria-selected="false"
+      >
+        Organizations
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        data-tab="activity"
+        role="tab"
+        aria-selected="false"
+      >
+        Recent Activity
+      </button>
+    </div>
+
+    <div id="reposPanel" class="tab-panel">
+      <div id="repoControls" class="repo-controls" hidden>
+        <input
+          type="search"
+          id="repoFilterInput"
+          placeholder="Filter repositories by name or description..."
+          aria-label="Filter repositories"
+        />
+        <select id="languageFilter" aria-label="Filter by language">
+          <option value="all">All Languages</option>
+        </select>
+        <select id="repoSort" aria-label="Sort repositories">
+          <option value="updated">Recently Updated</option>
+          <option value="stars">Most Stars</option>
+          <option value="forks">Most Forks</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+        <span id="repoCountBadge" class="repo-count-badge"></span>
+      </div>
+      <div id="repos"></div>
+    </div>
+
+    <div id="orgsPanel" class="tab-panel" hidden>
+      <div id="orgs"></div>
+    </div>
+
+    <div id="activityPanel" class="tab-panel" hidden>
+      <div id="activity"></div>
+    </div>
   </div>
+
   <div class="thank">
     Thank you for visiting! — Vaibhav Verma
-    
-
   </div>
   <br>
 
