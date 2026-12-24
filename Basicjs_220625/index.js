@@ -39,7 +39,7 @@ function createOrder(data) {
             let orderId = "1234";
             console.log("Order ID generated:", orderId);
             console.log("User data:", data);
-            reject(orderId);  // success case
+            resolve(orderId);  // success case
         } else {
             reject(new Error("No data provided"));  // error case
         }
